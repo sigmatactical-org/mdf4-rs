@@ -525,7 +525,8 @@ impl<W: MdfWrite> MdfWriter<W> {
                 .filter(|k| k.starts_with("dl_"))
                 .count();
             let dl_id = format!("dl_{}", dl_count);
-            let common_len = *dt.dt_sizes.first().unwrap_or(&size);
+            // dl_equal_length counts the data section only, not the 24-byte block header.
+            let common_len = *dt.dt_sizes.first().unwrap_or(&size) - 24;
             let dl_block = DataListBlock::new_equal_length(dt.dt_positions.clone(), common_len);
             let dl_bytes = dl_block.to_bytes()?;
             let _pos = self.write_block_with_id(&dl_bytes, &dl_id)?;
